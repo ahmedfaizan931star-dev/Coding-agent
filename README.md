@@ -1,4 +1,4 @@
-# Sol & Salt
+# Soul Restaurant
 
 A fictional Lisbon restaurant site built with Next.js 16.5 and React 19. The website includes a filterable menu, responsive navigation, a reservation request form, and a local SQLite database.
 

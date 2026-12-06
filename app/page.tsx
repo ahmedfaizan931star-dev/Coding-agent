@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { ArrowDown, ArrowDownRight, ArrowRight, ArrowUpRight, CalendarDays, Check, Clock3, Flame, MapPin, Menu, Sun, Waves, X } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, Check, Clock3, MapPin, Menu, X } from "lucide-react";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { categories, dishes } from "./menu";
 import { maxPartySize, reservationError, reservationTimes, reservationWindow } from "./reservation";
@@ -16,7 +16,12 @@ const links = [
 ];
 
 function Wordmark() {
-  return <a href="#top" className="wordmark" aria-label="Sol and Salt, home"><Sun size={29} strokeWidth={1.5} aria-hidden="true" /><span>sol <i>&amp;</i> salt<span className="wordmark-dot">.</span></span></a>;
+  return (
+    <a href="#top" className="wordmark" aria-label="Soul Restaurant, home">
+      <span className="brand-mark" aria-hidden="true">✧</span>
+      <span className="brand-name">SOUL<small>Restaurant</small></span>
+    </a>
+  );
 }
 
 function ReservationDialog({ dialog, bookingWindow }: {
@@ -117,6 +122,7 @@ export default function Home() {
   const [mobileNavigation, setMobileNavigation] = useState(false);
   const [bookingWindow, setBookingWindow] = useState<ReturnType<typeof reservationWindow> | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
+  const menuToggle = useRef<HTMLButtonElement>(null);
   const visibleDishes = category === categories[0] ? dishes.slice(0, 3) : dishes.filter((dish) => dish.category === category);
 
   useEffect(() => {
@@ -133,6 +139,18 @@ export default function Home() {
     return () => observer.disconnect();
   }, []);
 
+  useEffect(() => {
+    if (!mobileNavigation) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setMobileNavigation(false);
+        menuToggle.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [mobileNavigation]);
+
   const reserve = () => {
     setMobileNavigation(false);
     setBookingWindow(reservationWindow());
@@ -141,8 +159,9 @@ export default function Home() {
 
   return (
     <>
+      <span id="top" className="page-top" aria-hidden="true" />
       <a href="#main" className="skip-link">Skip to content</a>
-      <header id="top" className="site-header">
+      <header className="site-header">
         <div className="header-inner">
           <Wordmark />
           <nav aria-label="Main navigation" id="main-navigation" className={mobileNavigation ? "navigation is-open" : "navigation"}>
@@ -152,47 +171,43 @@ export default function Home() {
             {githubPages
               ? <a className="button button-primary header-book" href="#visit">Plan a Visit <ArrowUpRight size={16} /></a>
               : <button className="button button-primary header-book" type="button" onClick={reserve}>Book a Table <ArrowUpRight size={16} /></button>}
-            <button className="icon-button mobile-toggle" type="button" aria-label={mobileNavigation ? "Close menu" : "Open menu"} aria-expanded={mobileNavigation} aria-controls="main-navigation" onClick={() => setMobileNavigation(!mobileNavigation)}>
+            <button ref={menuToggle} className="icon-button mobile-toggle" type="button" aria-label={mobileNavigation ? "Close menu" : "Open menu"} aria-expanded={mobileNavigation} aria-controls="main-navigation" onClick={() => setMobileNavigation(!mobileNavigation)}>
               {mobileNavigation ? <X size={25} /> : <Menu size={25} />}
             </button>
           </div>
         </div>
+        <div className="reading-progress" aria-hidden="true" />
       </header>
 
       <main id="main">
         <section className="hero" aria-labelledby="hero-title">
-          <Image className="hero-image" src={basePath + "/images/sea-bass.webp"} alt="Whole wood-grilled sea bass with blistered lemons and dill" fill preload sizes="100vw" />
+          <div className="hero-backdrop" aria-hidden="true">
+            <Image className="hero-image" src={basePath + "/images/soul-hero.webp"} alt="" fill preload sizes="100vw" />
+          </div>
           <div className="hero-shade" />
           <div className="hero-inner frame">
             <div className="hero-copy">
-              <p className="eyebrow hero-eyebrow"><span /> Coastal Mediterranean Kitchen</p>
-              <h1 id="hero-title">A little closer<br /><em>to the coast.</em></h1>
-              <p className="hero-description">Wood-fired plates, market-fresh ingredients, and long evenings at the table. A taste of the Mediterranean in the heart of Lisbon.</p>
+              <p className="eyebrow hero-eyebrow"><span /> Modern Mediterranean · Lisbon <span /></p>
+              <h1 id="hero-title"><span>An evening</span><em>with Soul.</em></h1>
+              <p className="hero-description">Cooking over fire, Portuguese wines, and long evenings in Príncipe Real.</p>
               <div className="hero-actions">
-                <a className="button button-cream" href="#menu">Explore the Menu <ArrowDownRight size={18} /></a>
+                <a className="button button-primary" href="#menu">Explore the menu <ArrowRight size={17} /></a>
                 {githubPages
-                  ? <a className="hero-book" href="#visit">Plan a Visit <ArrowUpRight size={17} /></a>
-                  : <button type="button" className="hero-book" onClick={reserve}>Reserve a Table <ArrowUpRight size={17} /></button>}
+                  ? <a className="button button-outline" href="#visit">Plan a visit <ArrowUpRight size={16} /></a>
+                  : <button type="button" className="button button-outline" onClick={reserve}>Reserve a table <ArrowUpRight size={16} /></button>}
               </div>
             </div>
             <a className="hero-scroll" href="#menu" aria-label="Scroll to the menu"><ArrowDown size={19} /></a>
-            <a className="hero-location" href="#visit"><MapPin size={15} /> Príncipe Real, Lisbon</a>
+            <a className="hero-location" href="#visit"><MapPin size={16} /> Príncipe Real, Lisbon</a>
+            <a className="hero-hours" href="#visit"><Clock3 size={16} /> Tue–Sun, from 18:00</a>
           </div>
         </section>
-
-        <div className="flavor-band" aria-label="Our kitchen">
-          <span><Flame size={17} /> Wood-fired cooking</span>
-          <Sun className="band-separator" size={13} aria-hidden="true" />
-          <span><Waves size={19} /> Inspired by the coast</span>
-          <Sun className="band-separator" size={13} aria-hidden="true" />
-          <span><Sun size={17} /> Seasonal &amp; local</span>
-        </div>
 
         <section className="menu-section frame" id="menu" aria-labelledby="menu-title">
           <div className="section-heading" data-reveal>
             <p className="eyebrow section-eyebrow"><span /> The Menu <span /></p>
-            <h2 id="menu-title">Made for <em>the table.</em></h2>
-            <p>Generous plates, bright flavors, and something for everyone to share.</p>
+            <h2 id="menu-title">From <em>the kitchen.</em></h2>
+            <p>Market tomatoes, hand-cut pasta, and seafood from the charcoal grill.</p>
           </div>
           <div className="menu-filters" role="group" aria-label="Filter menu">
             {categories.map((item) => <button key={item} aria-pressed={category === item} onClick={() => setCategory(item)} type="button">{item}</button>)}
@@ -200,7 +215,7 @@ export default function Home() {
           <p className="visually-hidden" role="status">{visibleDishes.length} dishes in {category}</p>
           <div className="menu-grid" key={category}>
             {visibleDishes.map((dish) => (
-              <article className="dish" key={dish.name}>
+              <article className={dish.image ? "dish" : "dish dish-text"} key={dish.name}>
                 {dish.image && <div className="dish-image"><Image src={basePath + dish.image} alt={dish.imageAlt ?? ""} fill sizes="(max-width: 620px) 92vw, (max-width: 850px) 45vw, 360px" /></div>}
                 <div className="dish-body">
                   <div className="dish-title"><h3>{dish.name}</h3><span>€{dish.price}</span></div>
@@ -214,11 +229,11 @@ export default function Home() {
 
         <section className="story-section" id="story" aria-labelledby="story-title">
           <div className="story-inner frame">
-            <div className="story-image" data-reveal><Image src={basePath + "/images/dining-room.webp"} alt="Sunset light in the Sol and Salt dining room" fill sizes="(max-width: 760px) 90vw, 48vw" /></div>
+            <div className="story-image" data-reveal><Image src={basePath + "/images/soul-room.webp"} alt="Soul’s candlelit dining room framed by a walnut arch" fill sizes="(max-width: 760px) 90vw, 48vw" /></div>
             <div className="story-copy" data-reveal>
               <p className="eyebrow section-eyebrow"><span /> Our Story</p>
-              <h2 id="story-title">Good food.<br /><em>Better together.</em></h2>
-              <p>Sol &amp; Salt is a neighborhood table inspired by afternoons on the Portuguese coast. We cook with the seasons, take our time over the fire, and believe the best plates are the ones passed around.</p>
+              <h2 id="story-title">Around<br /><em>the fire.</em></h2>
+              <p>At Soul, the charcoal grill draws its inspiration from the Portuguese coast. The kitchen follows the Lisbon markets, pairing each season’s produce with handmade pasta, grilled seafood, and wines from small Portuguese producers.</p>
               <a className="text-link" href="#visit">Come find us <ArrowUpRight size={17} /></a>
             </div>
           </div>
@@ -227,7 +242,7 @@ export default function Home() {
         <section className="visit-section frame" id="visit" aria-labelledby="visit-title">
           <div data-reveal>
             <p className="eyebrow section-eyebrow"><span /> Visit Us</p>
-            <h2 id="visit-title">See you <em>at dinner.</em></h2>
+            <h2 id="visit-title">An evening <em>in Lisbon.</em></h2>
             {githubPages
               ? <p className="visit-note">Online reservations are unavailable on this site.</p>
               : <button className="button button-primary" onClick={reserve} type="button">Book a Table <ArrowUpRight size={17} /></button>}
@@ -242,7 +257,7 @@ export default function Home() {
       <footer className="site-footer">
         <div className="footer-inner frame">
           <Wordmark />
-          <p>Coastal Mediterranean kitchen in Lisbon.</p>
+          <p>Modern Mediterranean · Lisbon, Portugal</p>
           <a className="text-link" href="#top">Back to top <ArrowUpRight size={15} /></a>
         </div>
       </footer>

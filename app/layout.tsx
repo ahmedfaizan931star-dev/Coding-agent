@@ -8,12 +8,12 @@ const siteUrl = process.env.SITE_URL;
 
 export const metadata: Metadata = {
   metadataBase: siteUrl ? new URL(siteUrl) : undefined,
-  title: "Sol & Salt | Coastal Mediterranean Kitchen",
+  title: "Soul Restaurant | Modern Mediterranean in Lisbon",
   description: "Wood-fired plates, seasonal produce, and long evenings at the table in Lisbon’s Príncipe Real.",
   openGraph: {
-    title: "Sol & Salt | Coastal Mediterranean Kitchen",
+    title: "Soul Restaurant | Modern Mediterranean in Lisbon",
     description: "Wood-fired plates and long evenings in Lisbon’s Príncipe Real.",
-    images: siteUrl ? [{ url: "/images/sea-bass.webp", width: 1536, height: 1024 }] : undefined,
+    images: siteUrl ? [{ url: "/images/soul-hero.webp", width: 1983, height: 793, alt: "A candlelit table at Soul Restaurant" }] : undefined,
   },
 };
 
